@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DashBoard Pengawasan - Kebun Sei Silau</title>
+    <script src="https://jsdelivr.net"></script>
+    <style>
+        :root {
+            --bg-dark: #0b2545;
+            --header-blue: #133c55;
+            --accent-yellow: #ffff00;
+            --slicer-active: #b8cce4;
+            --text-dark: #0f172a;
+            --over-red: #dc2626;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            margin: 0;
+            padding: 16px;
+            background-color: var(--bg-dark);
+            color: var(--text-dark);
+        }
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #ffff00;
+            margin-bottom: 14px;
+            border-bottom: 2px solid #2b4c7e;
+            padding-bottom: 8px;
+        }
+        .dashboard-header h1 { margin: 0; font-size: 20px; letter-spacing: 0.5px; }
+        .dashboard-header span { color: #ffffff; font-size: 13px; }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 160px 155px 255px 1fr;
+            gap: 12px;
+            align-items: start;
+        }
+        @media (max-width: 1100px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+
+        .slicer-box {
+            background: #ffffff;
+            border-radius: 4px;
+            padding: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            margin-bottom: 12px;
+        }
+        .slicer-title {
+            font-weight: 700;
+            font-size: 13px;
+            padding: 4px 6px;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .slicer-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            max-height: 270px;
+            overflow-y: auto;
+        }
+        .slicer-btn {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 3px;
+            padding: 6px 8px;
+            text-align: left;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .slicer-btn:hover { background: #e2e8f0; }
+        .slicer-btn.active {
+            background: var(--slicer-active);
+            border-color: #4a7ebb;
+            font-weight: 700;
+        }
+
+        .kpi-card {
+            background: #ffffff;
+            margin-bottom: 12px;
+            border: 1px solid #1e3a8a;
+        }
+        .kpi-title {
+            color: #ffff00;
+            background: var(--bg-dark);
+            font-weight: 700;
+            font-size: 13px;
+            padding: 4px 6px;
+        }
+        .kpi-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: right;
+            font-size: 13px;
+        }
+        .kpi-table th {
+            background: var(--header-blue);
+            color: #ffff00;
+            padding: 6px 8px;
+            text-align: center;
+            font-size: 12px;
+            border: 1px solid #334155;
+        }
+        .kpi-table td {
+            padding: 6px 8px;
+            border: 1px solid #cbd5e1;
+            font-weight: 700;
+            font-size: 14px;
+        }
+        .kpi-highlight {
+            background-color: var(--accent-yellow);
+            color: #000080;
+        }
+
+        .panel-card {
+            background: #ffffff;
+            padding: 8px;
+            border-radius: 4px;
+            margin-bottom: 12px;
+            overflow-x: auto;
+        }
+        .panel-title {
+            font-weight: 700;
+            font-size: 13px;
+            margin-bottom: 6px;
+            color: var(--bg-dark);
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+        .data-table th {
+            background: var(--header-blue);
+            color: #ffffff;
+            padding: 6px 8px;
+            border: 1px solid #94a3b8;
+            text-align: center;
+        }
+        .data-table td {
+            padding: 5px 8px;
+            border: 1px solid #cbd5e1;
+        }
+        .num { text-align: right; font-variant-numeric: tabular-nums; }
+        .row-bold { font-weight: 700; background-color: #f1f5f9; }
+        .status-over {
+            color: var(--over-red);
+            font-weight: 700;
+            text-align: center;
+        }
+        .chart-container {
+            background: #ffffff;
+            padding: 12px;
+            border-radius: 4px;
+            height: 270px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-header">
+    <h1>DASHBOARD PENGAWASAN ANGGARAN — KEBUN SEI SILAU (1KSL)</h1>
+    <span>Tahun Anggaran 2026 | Interaktif Web Dashboard</span>
+</div>
+
+<div class="main-grid">
+    <!-- KOLOM 1: SLICER BULAN & TREN -->
+    <div>
+        <div class="slicer-box">
+            <div class="slicer-title"><span>Bulan</span><span>▼</span></div>
+            <div class="slicer-list" id="slicer-bulan"></div>
+        </div>
+        <div class="slicer-box">
+            <div class="slicer-title"><span>Tren Grafik</span><span>▼</span></div>
+            <div class="slicer-list" id="slicer-tren"></div>
+        </div>
+    </div>
+
+    <!-- KOLOM 2: SLICER BUDIDAYA & KATEGORI -->
+    <div>
+        <div class="slicer-box">
+            <div class="slicer-title"><span>Budidaya</span><span>▼</span></div>
+            <div class="slicer-list" id="slicer-budidaya"></div>
+        </div>
+        <div class="slicer-box">
+            <div class="slicer-title"><span>Kategori Barang/Jasa</span><span>▼</span></div>
+            <div class="slicer-list" id="slicer-kategori"></div>
+        </div>
+    </div>
+
+    <!-- KOLOM 3: KARTU KPI -->
+    <div>
+        <div class="kpi-card">
+            <div class="kpi-title" id="lbl-produksi">Produksi (Ton)</div>
+            <table class="kpi-table">
+                <thead><tr><th>Bulan Ini</th><th>Sd. Bulan</th></tr></thead>
+                <tbody>
+                    <tr><td id="prod-bi">-</td><td id="prod-sd">-</td></tr>
+                    <tr><td id="prod-diff-bi">-</td><td id="prod-diff-sd">-</td></tr>
+                    <tr class="kpi-highlight"><td id="prod-pct-bi">-</td><td id="prod-pct-sd">-</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-title">Cash Cost (Rp.000)</div>
+            <table class="kpi-table">
+                <thead><tr><th>Bulan Ini</th><th>Sd. Bulan</th></tr></thead>
+                <tbody>
+                    <tr><td id="cc-bi">-</td><td id="cc-sd">-</td></tr>
+                    <tr><td id="cc-diff-bi">-</td><td id="cc-diff-sd">-</td></tr>
+                    <tr class="kpi-highlight"><td id="cc-pct-bi">-</td><td id="cc-pct-sd">-</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-title">Cash Cost/Kg (Rp/Kg)</div>
+            <table class="kpi-table">
+                <thead><tr><th>Bulan Ini</th><th>Sd. Bulan</th></tr></thead>
+                <tbody>
+                    <tr><td id="cckg-bi">-</td><td id="cckg-sd">-</td></tr>
+                    <tr><td id="cckg-diff-bi">-</td><td id="cckg-diff-sd">-</td></tr>
+                    <tr class="kpi-highlight"><td id="cckg-pct-bi">-</td><td id="cckg-pct-sd">-</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-title">Laba Rugi (Rp.000)</div>
+            <table class="kpi-table">
+                <thead><tr><th>Bulan Ini</th><th>Sd. Bulan</th></tr></thead>
+                <tbody>
+                    <tr class="kpi-highlight"><td id="lr-bi">-</td><td id="lr-sd">-</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- KOLOM 4: TABEL & GRAFIK -->
+    <div>
+        <div class="panel-card">
+            <div class="panel-title" id="title-operasional">Realisasi Biaya Operasional Sd. (Rp.000)</div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Kategori Biaya</th>
+                        <th>Sd. Realisasi</th>
+                        <th>RKAP</th>
+                        <th>Selisih</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-operasional"></tbody>
+            </table>
+        </div>
+
+        <div class="panel-card">
+            <div class="panel-title" id="title-pengawasan">Pengawasan Anggaran Barang dan Jasa Sd. (Rp.000)</div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Uraian Pekerjaan</th>
+                        <th>Anggaran</th>
+                        <th>Permintaan</th>
+                        <th>Sisa</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-pengawasan"></tbody>
+            </table>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="trenChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+const bulanList = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October"];
+const budidayaList = ["Kelapa Sawit", "Karet"];
+const kategoriList = ["Semua", "TM. Karet", "TM. Kelapa Sawit", "Overhead", "Admi. Umum", "Pabrik Karet"];
+const trenList = ["Produksi", "Cash Cost", "Laba Rugi"];
+
+let state = {
+    bulanIdx: 2,
+    budidaya: "Kelapa Sawit",
+    kategori: "Pabrik Karet",
+    tren: "Cash Cost"
+};
+
+const prodData = {
+    "Kelapa Sawit": {
